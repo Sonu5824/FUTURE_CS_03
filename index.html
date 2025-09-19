@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block body %}
+  {% if auth_required %}
+    <div class="card p-3 mb-3">
+      <h5>Authentication</h5>
+      <form method="post">
+        <div class="mb-2">
+          <label>Enter Access Token</label>
+          <input type="text" name="token" class="form-control" placeholder="Enter token">
+        </div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+      </form>
+      <p class="mt-2 small text-muted">Use the API token you set in environment variable <code>API_TOKEN</code>.</p>
+    </div>
+  {% else %}
+    <div class="card p-3 mb-3">
+      <form method="post" enctype="multipart/form-data">
+        <div class="mb-2">
+          <label class="form-label">Choose file to upload</label>
+          <input class="form-control" type="file" name="file" required>
+        </div>
+        <button class="btn btn-success" type="submit">Upload</button>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      <h5>Uploaded Files</h5>
+      {% if files %}
+        <table class="table table-sm">
+          <thead><tr><th>ID</th><th>Filename</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for f in files %}
+            <tr>
+              <td>{{ f.id }}</td>
+              <td>{{ f.filename }}</td>
+              <td>{{ (f.size/1024)|round(2) }} KB</td>
+              <td>{{ f.uploaded_at }}</td>
+              <td>
+                <a class="btn btn-sm btn-primary" href="{{ url_for('download', file_id=f.id) }}">Download</a>
+                <form method="post" action="{{ url_for('delete_file', file_id=f.id) }}" style="display:inline">
+                  <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete?')">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">No files uploaded yet.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
